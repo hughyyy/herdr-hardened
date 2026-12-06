@@ -75,10 +75,23 @@ or config reload.
 
 ## 4. Telemetry and crash reporting
 
-`[V]` None exists upstream and none was added. The base-tree search for
-`telemetry|analytics|sentry|posthog|otlp|opentelemetry|mixpanel|segment.io|crash_report`
-matches only Windows process-table symbols. Logging is local rotated file
-logging (`src/logging.rs`); there is no uploader.
+`[V]` None exists upstream and none was added:
+
+- A tree-wide search of tracked files for
+  `telemetry|analytics|sentry|posthog|mixpanel|amplitude|segment.io|opentelemetry|otlp|datadog|newrelic|bugsnag|rollbar|crashpad|crash_report|usage_report`
+  matches only this documentation and unrelated identifiers (`MapsEntry`,
+  `scrollbar`). `Cargo.lock` contains no telemetry/crash-reporter crate.
+- Logging is local rotated file logging (`src/logging.rs`); there is no
+  uploader or socket sink. The socket API `ping` is local IPC.
+- **Vendored Ghostty nuance:** `vendor/libghostty-vt` contains Ghostty's
+  `pkg/sentry` source and `crash.sentry.thread_state` hooks in
+  `src/Surface.zig`, but Herdr builds only the VT library
+  (`-Demit-lib-vt`). The resulting `libghostty-vt.a` has **0 Sentry symbols**,
+  and the final binary has no Sentry symbols or DSN (`ingest.sentry.io`).
+  The package is not compiled, initialised, or reachable from Herdr.
+- Runtime check: with a logging `curl` shim first on `PATH`, starting the
+  server, creating a workspace, and listing panes produced **0 curl
+  invocations** and no update/manifest log lines.
 
 ## 5. Update policy
 
