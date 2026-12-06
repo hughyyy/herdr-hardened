@@ -55,6 +55,43 @@ herdr
 
 run your agents, split panes, walk away. `ctrl+b q` detaches, `herdr` reattaches. [quick start →](https://herdr.dev/docs/quick-start/)
 
+## herdr-hardened (this fork)
+
+this repository is a maintained, modified fork of upstream herdr. it keeps the
+local terminal/agent runtime identical, but it is **local-first**:
+
+- no telemetry, analytics, crash reporting, or remote logging;
+- no background update checks and no automatic self-update;
+- no remote agent-detection manifests during normal operation — the bundled
+  manifests in `src/detect/manifests/` are used;
+- `herdr update` (which would replace this fork with upstream herdr) is disabled
+  unless `HERDR_HARDENED_ALLOW_UPSTREAM_SELF_UPDATE=1` is set explicitly;
+- `herdr server update-agent-manifests` remains the only opt-in remote data
+  refresh.
+
+the default binary initiates network traffic only through explicit commands:
+`herdr update` with the opt-in above, `herdr server update-agent-manifests`,
+`herdr remote ...` (ssh/scp and remote binary download), and `herdr plugin ...`
+(git). see [`docs/hardening/HARDENING.md`](docs/hardening/HARDENING.md) for the
+full inventory and [`VENDOR.md`](VENDOR.md) for provenance.
+
+build from source with the pinned toolchain:
+
+```bash
+rustup toolchain install 1.96.1 --component clippy --component rustfmt
+# Zig 0.16.0 is required by the vendored libghostty-vt crate.
+export ZIG=$HOME/.local/opt/zig-0.16.0/zig   # or any Zig 0.16.0 binary
+
+cargo build --locked
+./target/debug/herdr --version
+
+cargo test --locked
+```
+
+after the cargo registry and Zig cache are warm, `cargo build --locked --offline`
+works. build inputs and residual risks are recorded in
+[`docs/hardening/HARDENING.md`](docs/hardening/HARDENING.md).
+
 ## docs
 
 everything lives at [herdr.dev/docs](https://herdr.dev/docs/): [quick start](https://herdr.dev/docs/quick-start/) · [concepts](https://herdr.dev/docs/concepts/) · [supported agents](https://herdr.dev/docs/agents/) · [keyboard](https://herdr.dev/docs/keyboard/) · [configuration](https://herdr.dev/docs/configuration/) · [session state](https://herdr.dev/docs/session-state/) · [connecting machines](https://herdr.dev/docs/connecting-machines/) · [remote](https://herdr.dev/docs/persistence-remote/) · [integrations](https://herdr.dev/docs/integrations/) · [add herdr support to your agent](https://herdr.dev/docs/add-herdr-support/) · [plugins](https://herdr.dev/docs/plugins/) · [socket api](https://herdr.dev/docs/socket-api/)

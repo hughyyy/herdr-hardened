@@ -287,6 +287,7 @@ pub(crate) fn reload_manifests() -> Vec<AgentManifestSummary> {
     summaries
 }
 
+#[cfg(test)]
 pub(crate) fn reload_manifests_for_agents(agents: &[Agent]) {
     if agents.is_empty() {
         return;

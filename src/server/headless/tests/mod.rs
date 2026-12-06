@@ -183,7 +183,6 @@ fn completed_handoff_disables_only_old_server_session_persistence() {
     assert!(!server.app.policy.persist_session);
     assert!(server.app.policy.restore_session);
     assert!(server.app.policy.persist_plugin_registry);
-    assert!(server.app.policy.background_updates);
 }
 
 #[test]
@@ -6257,16 +6256,6 @@ fn headless_scheduled_tasks_expire_agent_metadata() {
                     } if title.is_none()
                 )
         }));
-}
-
-#[test]
-fn headless_scheduled_tasks_clears_disabled_agent_manifest_update_deadline() {
-    let mut server = test_headless_server();
-    let now = Instant::now();
-    server.app.next_agent_manifest_update_check = Some(now - Duration::from_millis(1));
-
-    assert!(!server.handle_scheduled_tasks_headless(now, false));
-    assert_eq!(server.app.next_agent_manifest_update_check, None);
 }
 
 #[cfg(unix)]

@@ -168,12 +168,16 @@ pub enum AppEvent {
         known_agent: Option<Agent>,
         seq: Option<u64>,
     },
-    /// A new version is available through the active installation manager.
+    /// Retained for the event/UI plumbing; herdr-hardened never emits it
+    /// outside tests because automatic update checks are removed.
+    #[allow(dead_code)]
     UpdateReady {
         version: String,
         install_command: String,
     },
-    /// Remote agent detection manifest update check finished.
+    /// Retained for the event/UI plumbing; only the explicit
+    /// `herdr server update-agent-manifests` command refreshes manifests.
+    #[allow(dead_code)]
     AgentDetectionManifestsUpdated {
         updated: Vec<crate::detect::manifest_update::ManifestUpdateCommit>,
         activated: Vec<crate::detect::Agent>,

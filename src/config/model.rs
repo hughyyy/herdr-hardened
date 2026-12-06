@@ -32,7 +32,11 @@ impl UpdateChannelConfig {
 #[serde(default)]
 pub struct UpdateConfig {
     pub channel: UpdateChannelConfig,
+    /// Accepted for upstream config compatibility; herdr-hardened never runs
+    /// background version checks.
     pub version_check: bool,
+    /// Accepted for upstream config compatibility; herdr-hardened never runs
+    /// background detection-manifest checks.
     pub manifest_check: bool,
 }
 
@@ -40,8 +44,8 @@ impl Default for UpdateConfig {
     fn default() -> Self {
         Self {
             channel: default_update_channel(),
-            version_check: true,
-            manifest_check: true,
+            version_check: false,
+            manifest_check: false,
         }
     }
 }
@@ -1338,8 +1342,8 @@ mod tests {
     fn update_config_defaults_and_parses() {
         let default_config = Config::default();
         assert_eq!(default_config.update.channel, default_update_channel());
-        assert!(default_config.update.version_check);
-        assert!(default_config.update.manifest_check);
+        assert!(!default_config.update.version_check);
+        assert!(!default_config.update.manifest_check);
 
         let toml = r#"
 [update]
